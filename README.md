@@ -1,3 +1,4 @@
+# jpath
 
 An intuitive library that enables JS object validation and filtering using native javascript descriptors
 

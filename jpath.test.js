@@ -492,6 +492,52 @@ assertFalse(
 		email:jpath.unique(String)
 	}})(dataset)
 )
+assertFalse('unique: null siblings must not crash the scan',
+	()=>valueTest({'*':jpath.either(null,{
+		name:jpath.unique(String)
+	})})({a:{name:'alice'},b:null,c:{name:'bob'}})
+);
+assertTrue('unique: null parent is an error, not a crash',
+	()=>jpath.unique(String)('s','x',{x:'s'},'k',null)
+);
+assertTrue('unique: null array items are skipped, not a crash',
+	()=>jpath.unique(String)('s','x',{x:'s'},1,[null,{x:'s'}])
+);
+console.groupEnd();
+
+console.group(FG_YELLOW,'test regex keys',FG_RESET);
+assertFalse('regex key with trailing slash: /foo|bar/',
+	()=>valueTest({'/foo|bar/':String})({foo:'a',bar:'b'})
+);
+assertTrue('regex key without trailing slash throws at schema construction',
+	()=>{
+		try{
+			valueTest({'/foo|bar':String});
+		}catch(e){
+			return e.message;
+		};
+		return 0;
+	}
+);
+assertTrue('lone / key throws at schema construction',
+	()=>{
+		try{
+			valueTest({'/':String});
+		}catch(e){
+			return e.message;
+		};
+		return 0;
+	}
+);
+assertFalse('anchored regex key /fo$/',
+	()=>valueTest({'/fo$/':String})({fo:'a'})
+);
+assertFalse('anchored regex key /fo$/ rejects foo (no silent truncation)',
+	()=>valueTest({'/fo$/':String})({foo:'a'})
+);
+assertFalse('regex key /foo/ matches foo-containing names',
+	()=>valueTest({'/foo/':String})({foo:'a',fooz:'b'})
+);
 console.groupEnd();
 
 assertFalse('Sealed test(all the object properties are validated)',

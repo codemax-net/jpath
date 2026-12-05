@@ -90,6 +90,9 @@
 			return names => names.filter(k => !exlcude.has(k));
 		}else
 		if(pattern[0]=='/'){//matches any name that the regular expression described by the pattern matches
+			if((pattern.length<2)||!pattern.endsWith('/')){
+				throw new Error(`Invalid regex key "${pattern}": a regex key must end with /`);
+			};
 			const regEx=new RegExp(pattern.slice(1,-1));
 			return names => names.filter(k => regEx.test(k));
 		}else{//matches the names in the comma separated lsit
@@ -351,7 +354,7 @@
 
 	const unique=(pattern)=>{
 		const test=pattern && valueTest(pattern);
-		const parentTest=valueTest(Object);
+		const parentTest=(p)=>((p!==null)&&(typeof p=='object'))?0:'parent must be an object';
 		return	(value,key,self,skey,parent,...ancestors) => 
 					(test && test(value,key,self,skey,parent,...ancestors)) || //error pattern doesn't match
 					parentTest(parent,...ancestors) ||						   //error parent is not an object
@@ -365,8 +368,8 @@
 							a single object | object[key]==value, object==self
 					*/					
 						(Array.isArray(parent)
-							?self==parent.find((item,index)=> (index<=skey) && (item[key]==value))
-							:self==Object.values(parent).findLast((item,index)=> item[key]==value)
+							?self==parent.find((item,index)=> (index<=skey) && (item!=null) && (item[key]==value))
+							:self==Object.values(parent).findLast((item)=> (item!=null) && (item[key]==value))
 						)?0:`"${getPath(value,key,self,skey,parent,...ancestors)}" must be unique`
 					);
 	}
