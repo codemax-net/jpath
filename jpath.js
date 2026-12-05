@@ -426,8 +426,8 @@
 		};		
 	};
 
-	const emailStrict=/^(?:[a-z0-9+!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*|"(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21\x23-\x5b\x5d-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])*")@(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?|\[(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?|[a-z0-9-]*[a-z0-9]:(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21-\x5a\x53-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])+)\])/i;
-	const emailSimple=/^[^\s@]+@[^\s@]+\.[^\s@]+/;
+	const emailStrict=/^(?:[a-z0-9+!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*|"(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21\x23-\x5b\x5d-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])*")@(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?|\[(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?|[a-z0-9-]*[a-z0-9]:(?:[\x01-\x08\x0b\x0c\x0e-\x1f\x21-\x5a\x53-\x7f]|\\[\x01-\x09\x0b\x0c\x0e-\x7f])+)\])$/i;
+	const emailSimple=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 	const email=(strict)=>valueTest(strict?emailStrict:emailSimple,'must be a valid email address');
 
 	// allows parenthesis and dashes, accepts + in the beggining
@@ -436,9 +436,9 @@
 		return	valueTest(phoneRegEx,'must be a valid phone number');
 	}
 
-	const isoDateRegEx=/^(\d{4}-[01]\d-[0-3]\dT[0-2]\d:[0-5]\d(:[0-5]\d(\.\d+){0,1}){0,1}([+-][0-2]\d:[0-5]\d|Z))/;
+	const isoDateRegEx=/^\d{4}-[01]\d-[0-3]\d(T[0-2]\d:[0-5]\d(:[0-5]\d(\.\d+){0,1}){0,1}([+-][0-2]\d:[0-5]\d|Z){0,1}){0,1}$/;
 	const isoDate=()=>{
-		return (v,...args)=> isNaN(new Date(v).valueOf())?`${getPath(v,...args)} "${v}" must be a valid iso time stamp`:0;
+			return (v,...args)=> ((typeof v == 'string') && isoDateRegEx.test(v) && !isNaN(new Date(v).valueOf()))?0:`"${getPath(v,...args)}" "${v}" must be a valid iso time stamp`;
 	}
 	
 	const voidTest=(v,...args)=>{

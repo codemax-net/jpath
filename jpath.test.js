@@ -135,6 +135,24 @@ console.group(FG_YELLOW,'date, email, phone jpath test',FG_RESET);
 	assertTrue(
 		()=>valueTest(jpath.isoDate())('this is not a date')
 	);
+	assertTrue(
+		()=>valueTest(jpath.isoDate())('May 12, 2022')
+	);
+	assertTrue(
+		()=>valueTest(jpath.isoDate())(12345)
+	);
+	assertTrue(
+		()=>valueTest(jpath.isoDate())(new Date())
+	);
+	assertTrue(
+		()=>valueTest(jpath.isoDate())('prefix 2020-10-10T12:20:30Z suffix')
+	);
+	assertTrue(
+		()=>valueTest(jpath.isoDate())('2020-13-45T99:99:99Z')
+	);
+	assertFalse(
+		()=>valueTest(jpath.isoDate())('2020-10-10T12:20:30.123+02:00')
+	);
 	
 	assertFalse(
 		()=>valueTest(jpath.email())('foo@boo.bar')
