@@ -29,7 +29,7 @@ const dataset={//sample dataset used for testing
 	"support":{
 		id:"support",
 		name :"anna",
-		email:"sup port@fo/o.bar",
+		email:"support@foo.bar",
 		inbox:[
 			{
 				from:"john",
@@ -393,7 +393,7 @@ assertTrue(
 );
 
 
-assertTrue(
+assertFalse(
 	()=>valueTest({
 		'*':{
 			id:String,
