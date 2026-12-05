@@ -199,6 +199,25 @@ console.group(FG_YELLOW,'empty, notEmpty, void, limit',FG_RESET);
 	assertTrue(()=>valueTest(jpath.empty(String))([]));
 	assertTrue(()=>valueTest(jpath.empty(Array))(''));
 	assertTrue(()=>valueTest(jpath.empty(Array))({}));
+	//empty() without a pattern is deprecated: it behaves exactly like the undefined value-test
+	assertTrue(()=>valueTest(jpath.empty())({}));
+	assertTrue(()=>valueTest(jpath.empty())([]));
+	assertTrue(()=>valueTest(jpath.empty())(''));
+	assertFalse(()=>valueTest(jpath.empty())(undefined));
+	assertFalse(()=>valueTest({x:jpath.empty()})({}));
+	assertFalse(()=>valueTest({x:jpath.empty()})({x:undefined}));
+	assertTrue(()=>valueTest({x:jpath.empty()})({x:''}));
+	assertTrue(()=>valueTest({x:jpath.empty()})({x:[]}));
+	assertTrue(()=>valueTest({x:jpath.empty()})({x:{}}));
+	//voidTest is the replacement for accepting any void/empty value
+	assertFalse(()=>valueTest({x:jpath.voidTest})({x:''}));
+	assertFalse(()=>valueTest({x:jpath.voidTest})({x:[]}));
+	assertFalse(()=>valueTest({x:jpath.voidTest})({x:{}}));
+	assertFalse(()=>valueTest({x:jpath.voidTest})({x:null}));
+	assertFalse(()=>valueTest({x:jpath.voidTest})({}));
+	assertTrue(()=>valueTest({x:jpath.voidTest})({x:'a'}));
+	assertTrue(()=>valueTest({x:jpath.voidTest})({x:[1]}));
+	assertTrue(()=>valueTest({x:jpath.voidTest})({x:{a:1}}));	
 	assertTrue(()=>valueTest(jpath.empty())({}));
 	assertTrue(()=>valueTest(jpath.empty())([]));	
 	assertTrue(()=>valueTest(jpath.empty())(''));	

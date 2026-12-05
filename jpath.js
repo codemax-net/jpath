@@ -262,15 +262,20 @@
 		return (v,...args) => test(v,...args)?'':(errorMessage || `${getPath(v,...args)} must not match ${pattern}`);
 	}
 
+	let emptyNoPatternWarned=false;
 	const empty=(pattern)=>{
-		const test=valueTest(pattern);
-		if(test({})){//the pattern does not match objects
-			//console.log('empty using length');
-			return (v,...args) => test(v,...args) || (!v?.length?0:`"${getPath(v,...args)}" must be empty`);	
-		}else{
-			//console.log('empty using keys');
-			return (v,...args) => test(v,...args) || (!Object.keys(v).length?0:`"${getPath(v,...args)}" must be empty`);
-		}	
+			if((pattern===undefined) && !emptyNoPatternWarned){
+					emptyNoPatternWarned=true;
+					console.warn('jpath.empty() without a pattern is deprecated: it is equivalent to the undefined value-test. Use the undefined pattern (e.g. {x:undefined}) to require an undefined value, or jpath.voidTest to accept any void/empty value.');
+			};
+			const test=valueTest(pattern);
+			if(test({})){//the pattern does not match objects
+					//console.log('empty using length');
+					return (v,...args) => test(v,...args) || (!v?.length?0:`"${getPath(v,...args)}" must be empty`);
+			}else{
+					//console.log('empty using keys');
+					return (v,...args) => test(v,...args) || (!Object.keys(v).length?0:`"${getPath(v,...args)}" must be empty`);
+			}
 	}
 
 	const notEmpty=(pattern,maxLength)=>{
