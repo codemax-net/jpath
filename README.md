@@ -73,7 +73,9 @@ Expects the value to be a function
 
 ## Complex value tests
 ### Array tests
-An array literal that starts with two empty items i.e. `[,,X]` defines an array that all its items are valid X  (where X is any value test definition)
+An array literal that starts with **exactly two** empty items followed by a single test, i.e. `[,,X]`, defines an array that all its items are valid X  (where X is any value test definition)
+
+> **Note:** the array-of form is recognized only in its exact `[,,X]` shape (two leading holes, one test, nothing else). Any other layout — including `[,,,X]` (three holes) or `[,,X,Y]` — is treated as a positional tuple test, where each slot must match the test at the same index (a hole means the value at that index must be `undefined`). Positional patterns should define every slot: holes in the middle of a tuple (e.g. `[String,,Number]`) are not supported and will throw when the test is applied.
 Example:
 ```
     const dataValidator=valueTest([,,String]);
@@ -188,6 +190,8 @@ Expects the value to be a valid iso date string
 
 ### jpath.ID()
 Forces the value to be an ID property.
+
+> **Note:** `jpath.ID()` *enforces* the identity invariant `parent[key] === parent[key].id` by **mutating the tested object**: during validation it assigns the property to its key (adding it if missing, overwriting it if different), and always passes. This is by design — validation with `ID()` normalizes your data, so do not use it on frozen or shared objects. Use `jpath.key()` instead when you want a read-only check that reports an error without modifying anything.
 For example:
 ```
     const datasetValidator=valueTest({
@@ -253,6 +257,8 @@ Example:
 
 ### jpath.empty(String|Array|Object)
 Expects the value to be empty
+
+> **Note:** `jpath.empty(pattern)` infers how to measure emptiness by probing the pattern with an empty object `{}`: if the pattern does *not* accept plain objects (e.g. `String`, `Array`), emptiness is measured by `.length`; otherwise (e.g. `Object`, `{...}`) it is measured by the number of own keys. Patterns that accept both objects and length-bearing values are therefore interpreted in keys-mode.
 Example:
 ```
     console.log(jpath.empty(String)('')); //should print 0
@@ -285,6 +291,8 @@ Example:
 ### jpath.notEmpty(pattern,[maxLength])
 Expects a not empty value that matches the pattern
 When maxLength is defined the value should have at most maxLength items
+
+> **Note:** when called without a pattern, `jpath.notEmpty()` accepts any defined, non-null value that is not an empty string, array or object; numbers, booleans and functions always pass. When a pattern is given, non-emptiness (and `maxLength`) is measured by the value's `.length` property, so it applies to strings and arrays.
 For example:
  - `jpath.notEmpty(String,10)`  defines a not empty string of 10 characters at most
  - `jpath.notEmpty([,,Number],10)` defines a not empty array of 10 numbers at most
@@ -298,6 +306,8 @@ For example:
  - `jpath.limit(Number,100)`      defines a number <= 100
  - `jpath.limit(Date,new Date())` defines a date until now
  - `jpath.limit(Date,new Date(),Infinity)` defines a date from now to infinity
+
+> **Note:** `jpath.limit` infers the kind of bounds by probing the pattern with the boundary values: if the pattern rejects numbers (e.g. `String`, `[,,Number]`), the bounds constrain the value's `.length`; if it accepts numbers but rejects dates, they constrain the numeric value itself; otherwise (e.g. `Date`) they constrain the value as a date/time range. Choose a pattern that unambiguously accepts only one of these kinds.
 
 ## Custom value tests
 Essentially a value test is a function of the form `(v0,k0,v1,k1,v2,k2,....) => error message or null`

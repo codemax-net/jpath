@@ -1,7 +1,7 @@
 {
   "name": "@codemax/jpath",
   "version": "1.2.0",
-  "description": "jpathTest",
+  "description": "JS object validation and filtering using native javascript descriptors",
   "main": "jpath.js",
   "scripts": {
     "test": "node ./jpath.test.js"
@@ -21,8 +21,5 @@
     "selection",
     "xpath",
     "style"
-  ],
-  "dependencies": {
-    "@codemax/jpath": "git+https://s3.codemax.net/metaxas/jpath.git"
-  }
+  ]
 }
